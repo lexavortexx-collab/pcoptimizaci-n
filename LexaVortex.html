@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LexaVortex: optimización remota de PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5FF;--surface:#FFFFFF;--text:#1A1640;--muted:#5B5683;--line:#DCD7F5;
+  --accent:#C4136F;--accent-ink:#FFFFFF;--good:#0B8F7D;--bad:#C4136F;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12102B;--surface:#1C1940;--text:#F2F0FF;--muted:#A9A4D6;--line:#322E66;
+    --accent:#FF5CAA;--accent-ink:#1A0A14;--good:#4FE3CB;--bad:#FF5CAA;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12102B;--surface:#1C1940;--text:#F2F0FF;--muted:#A9A4D6;--line:#322E66;
+  --accent:#FF5CAA;--accent-ink:#1A0A14;--good:#4FE3CB;--bad:#FF5CAA;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header{padding:22px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;text-decoration:none}
+.logo span{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:500;text-decoration:none;padding:13px 22px;border-radius:10px;border:2px solid var(--accent)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero{padding:44px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:46ch;margin:22px 0 30px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.monitor{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.monitor h2{font-size:18px;margin-bottom:20px}
+.row{margin-bottom:22px}
+.row .lab{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}
+.track{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar{height:100%;border-radius:8px;transform-origin:left;animation:fill 1.4s cubic-bezier(.2,.8,.2,1) both}
+.bar.before{width:91%;background:var(--bad)}
+.bar.after{width:48%;background:var(--good);animation-delay:.5s}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.note{font-size:13px;color:var(--muted);margin:0}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px;letter-spacing:-.01em}
+section .sub{color:var(--muted);max-width:56ch;margin:0 0 32px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px}
+.plan.main{border:2px solid var(--accent)}
+.plan h3{font-size:22px}
+.price{font-family:"Space Grotesk",sans-serif;font-size:44px;font-weight:700;margin:10px 0 4px}
+.price small{font-size:16px;font-weight:500;color:var(--muted)}
+.plan ul{padding-left:20px;margin:16px 0 24px}
+.plan li{margin-bottom:6px}
+.soon{margin-top:20px;padding:20px 28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.soon strong{color:var(--text)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+ol.steps li{counter-increment:s;border-top:3px solid var(--accent);padding-top:14px}
+ol.steps li::before{content:counter(s);font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:28px;display:block;margin-bottom:6px}
+ol.steps strong{display:block;margin-bottom:4px}
+ol.steps span{color:var(--muted);font-size:15px}
+.safe{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;padding:0;list-style:none;margin:0}
+.safe li{padding-left:28px;position:relative}
+.safe li::before{content:"";position:absolute;left:0;top:.5em;width:14px;height:8px;border-left:3px solid var(--good);border-bottom:3px solid var(--good);transform:rotate(-45deg)}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:820px){
+  .hero .wrap,.plans,.safe{grid-template-columns:1fr}
+  ol.steps{grid-template-columns:1fr 1fr}
+  .hero{padding-bottom:48px}
+}
+@media (max-width:480px){ol.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.bar{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">Lexa<span>Vortex</span></a>
+    <a class="btn ghost" href="#contacto">Contacto</a>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Tu PC más rápida, sin moverte de casa</h1>
+      <p class="lead">Optimizo tu computadora a distancia. Vos ves todo lo que hago en tu pantalla y la sesión termina cuando vos decidas.</p>
+      <div class="actions">
+        <a class="btn" href="#contacto">Pedir revisión gratis</a>
+        <a class="btn ghost" href="#precios">Ver precios</a>
+      </div>
+    </div>
+    <div class="monitor" aria-label="Ejemplo de uso de memoria antes y después de optimizar">
+      <h2>Uso de memoria al iniciar</h2>
+      <div class="row">
+        <div class="lab"><span>Antes</span><span>91%</span></div>
+        <div class="track"><div class="bar before"></div></div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>Después</span><span>48%</span></div>
+        <div class="track"><div class="bar after"></div></div>
+      </div>
+      <p class="note">Ejemplo ilustrativo. Los resultados dependen de cada equipo.</p>
+    </div>
+  </div>
+</div>
+
+<section id="precios">
+  <div class="wrap">
+    <h2>Dos formas de empezar</h2>
+    <p class="sub">Primero revisamos qué le pasa a tu PC. Si querés que lo arregle, lo hacemos.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Revisión</h3>
+        <div class="price">Gratis</div>
+        <ul>
+          <li>Reviso uso de procesador, memoria y disco</li>
+          <li>Miro programas de inicio y espacio libre</li>
+          <li>Solo lectura: no cambio nada</li>
+          <li>Te paso un informe corto con lo que encontré</li>
+        </ul>
+        <a class="btn ghost" href="#contacto">Pedir revisión</a>
+      </div>
+      <div class="plan main">
+        <h3>Optimización breve</h3>
+        <div class="price">USD 10 <small>por sesión</small></div>
+        <ul>
+          <li>Limpieza de archivos temporales</li>
+          <li>Desactivo programas innecesarios al inicio</li>
+          <li>Reviso actualizaciones y drivers principales</li>
+          <li>Ajustes de energía y rendimiento de Windows</li>
+          <li>Dura entre 30 y 45 minutos</li>
+        </ul>
+        <a class="btn" href="#pago">Reservar y pagar</a>
+      </div>
+    </div>
+    <div class="soon"><strong>Próximamente:</strong> paquetes completos para gaming y streaming, con ajustes más a fondo y configuración de OBS.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Cómo funciona</h2>
+    <p class="sub">Todo se hace por RustDesk, un programa gratuito de acceso remoto.</p>
+    <ol class="steps">
+      <li><strong>Me escribís</strong><span>Me contás qué problema notás y reservamos un horario.</span></li>
+      <li><strong>Instalás RustDesk</strong><span>Te guío paso a paso y me pasás tu ID.</span></li>
+      <li><strong>Aceptás la conexión</strong><span>Solo entro cuando vos lo aprobás y mirás todo en vivo.</span></li>
+      <li><strong>Cerramos la sesión</strong><span>Te explico qué hice y cómo desinstalar RustDesk si querés.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Tu equipo está seguro</h2>
+    <p class="sub">El acceso remoto da desconfianza, y con razón. Por eso trabajo así:</p>
+    <ul class="safe">
+      <li>Vos iniciás y aceptás cada conexión</li>
+      <li>No abro tus archivos personales</li>
+      <li>No te pido contraseñas ni datos de pago</li>
+      <li>Te recomiendo respaldar lo importante antes de empezar</li>
+      <li>Podés cortar la sesión en cualquier momento</li>
+      <li>Te explico por escrito qué incluye cada servicio</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pago">
+  <div class="wrap">
+    <h2>Cómo pagar</h2>
+    <p class="sub">Pagás con tarjeta de crédito o débito desde un enlace de pago seguro. Yo nunca veo ni guardo los datos de tu tarjeta.</p>
+    <ul class="safe">
+      <li>Me escribís por WhatsApp y confirmamos el horario</li>
+      <li>Pagás con el botón de Mercado Pago e ingresás el monto de la optimización</li>
+      <li>Me avisás por WhatsApp cuando pagaste</li>
+      <li>Cuando el pago se confirma, hacemos la sesión</li>
+    </ul>
+    <div class="actions" style="margin-top:28px"><a class="btn" href="https://link.mercadopago.com.uy/lexavortex">Pagar con Mercado Pago</a><a class="btn ghost" href="https://wa.me/59894733482?text=Hola%2C%20quiero%20reservar%20la%20optimizaci%C3%B3n%20breve">Consultar por WhatsApp</a></div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <h2>Pedí tu revisión gratis</h2>
+    <p class="sub">Escribime y coordinamos un horario. Respondo lo antes posible.</p>
+    <a class="btn" href="https://wa.me/59894733482">Escribir por WhatsApp</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">LexaVortex. Optimización remota de PC desde Uruguay.</div>
+</footer>
+</body>
+</html>
